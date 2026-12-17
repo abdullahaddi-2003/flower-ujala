@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Ujala</title>
+<meta name="claude:search" content="A birthday flower for Ujala: a 3D rose whose petals are written with Ujala I Love You and Happy Birthday Ujala. Drag to turn it, pinch to zoom in and read the petals.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#12040b;color:#ffe3ee;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;text-align:center}
+#c{flex:1;min-height:0;touch-action:none;cursor:grab}
+canvas{display:block}
+h1{font:400 clamp(2.2rem,11vw,3.6rem)/1.15 "Great Vibes",cursive;margin:0 8px}
+p{margin:4px 0;color:#ff8fba}
+button{margin:8px auto 16px;background:none;border:1px solid #ff8fba;color:#ffe3ee;border-radius:99px;padding:9px 20px;font:inherit}
+</style>
+</head>
+<body>
+<div id="c"></div>
+<h1>Happy Birthday Ujala</h1>
+<p>Ujala, I love you ❤</p>
+<button id="b">Phool dobara khilao</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+const box=document.getElementById('c');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),all=new THREE.Group();S.add(all);
+const A='Ujala I Love You',B='Happy Birthday Ujala';
+
+function tex(bg,ink,offset){
+  const k=document.createElement('canvas');k.width=k.height=1024;
+  const g=k.getContext('2d');
+  const gr=g.createLinearGradient(0,1024,0,0);gr.addColorStop(0,'#2a0414');gr.addColorStop(1,bg);
+  g.fillStyle=gr;g.fillRect(0,0,1024,1024);
+  g.font='700 48px Nunito, system-ui, sans-serif';g.textBaseline='middle';g.fillStyle=ink;
+  for(let i=0;i<19;i++){
+    const s=((i+offset)%2?B:A)+'  ♥  ';
+    const w=g.measureText(s).width;
+    for(let x=-((i*137+offset*90)%w);x<1024;x+=w)g.fillText(s,x,28+i*54);
+  }
+  const t=new THREE.CanvasTexture(k);t.anisotropy=R.capabilities.getMaxAnisotropy();return t;
+}
+
+function petal(len,wid,a0,a1,cup,map){
+  const g=new THREE.PlaneGeometry(1,1,24,24),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++){
+    const v=uv.getX(i)*2-1,u=uv.getY(i);
+    const L=len*(1-.2*v*v*v*v+.025*Math.cos(v*9));
+    let r=0,y=0;
+    for(let j=0;j<20;j++){
+      const t=u*(j+.5)/20,a=a0+(a1-a0)*t*t+(t>.82?(t-.82)*3:0);
+      r+=Math.sin(a)*L*u/20;y+=Math.cos(a)*L*u/20;
+    }
+    const w=wid*(.12+.88*Math.pow(Math.sin(u*Math.PI*.72),.7));
+    p.setXYZ(i,v*w,y+.04*Math.sin(v*7)*u*u,r-cup*v*v*Math.sin(u*2.6));
+  }
+  g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.45}));
+  const e=[];
+  for(let j=0;j<=24;j++)e.push(new THREE.Vector3().fromBufferAttribute(p,24*25+j));
+  m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(e),new THREE.LineBasicMaterial({color:0xff9cc4})));
+  return m;
+}
+
+let petals=[],start=0;
+function build(){
+  const T=[tex('#a8195c','#ffc4dc',0),tex('#c22a70','#ffe0ee',1),tex('#8d104c','#ffb3d1',2)];
+  // count, length, half width, base angle, tip angle, cup, radius
+  [[3,.95,.45,.05,-.2,.4,.04],[4,1.15,.55,.2,.1,.42,.08],[5,1.35,.66,.45,.55,.4,.13],
+   [6,1.6,.76,.75,1.05,.36,.18],[7,1.85,.84,1.05,1.5,.3,.22],[8,1.95,.82,1.35,1.75,.22,.24]]
+  .forEach(([n,l,w,a0,a1,c,rad],k)=>{
+    for(let i=0;i<n;i++){
+      const hold=new THREE.Group(),m=petal(l,w,a0,a1,c,T[(i+k)%3]);
+      hold.rotation.y=i/n*Math.PI*2+k*.7;
+      m.position.set(0,-k*.035,rad+(i%2)*.025);
+      hold.add(m);all.add(hold);petals.push({m,k,i});
+    }
+  });
+  const green=tex('#1f6b45','#b9f2cf',1);
+  const stem=new THREE.CatmullRomCurve3([[0,-.15,0],[.1,-1.4,0],[-.08,-2.6,0],[0,-3.6,0]].map(a=>new THREE.Vector3(...a)));
+  all.add(new THREE.Mesh(new THREE.TubeGeometry(stem,40,.08,10),new THREE.MeshLambertMaterial({color:0x2f7d52})));
+  [[0,-2.2,1.1],[Math.PI,-2.8,1.3]].forEach(([ry,y,a])=>{
+    const h=new THREE.Group();h.add(petal(1.4,.45,a,a+.4,-.12,green));
+    h.position.y=y;h.rotation.y=ry+.5;all.add(h);
+  });
+  S.add(new THREE.HemisphereLight(0xffd6e8,0x200010,.7));
+  const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(2,5,3);S.add(d);
+}
+
+let spin=0,tilt=.6,zoom=1,drag=false;const pts=new Map();
+box.onpointerdown=e=>{pts.set(e.pointerId,e);drag=true;box.setPointerCapture(e.pointerId)};
+box.onpointermove=e=>{
+  const o=pts.get(e.pointerId);if(!o)return;
+  if(pts.size===1){spin+=(e.clientX-o.clientX)*.01;tilt=Math.max(-.2,Math.min(1.4,tilt+(e.clientY-o.clientY)*.006));}
+  else{
+    const q=[...pts.values()].find(p=>p.pointerId!==e.pointerId);
+    const d=p=>Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);
+    zoom=Math.max(.6,Math.min(4,zoom*d(e)/(d(o)||1)));
+  }
+  pts.set(e.pointerId,e);
+};
+box.onpointerup=box.onpointercancel=e=>{pts.delete(e.pointerId);drag=pts.size>0};
+box.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(4,zoom*(e.deltaY>0?.92:1.08)))};
+document.getElementById('b').onclick=()=>{start=performance.now();zoom=1;tilt=.6};
+
+function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);
+
+function frame(now){
+  const t=(now-start)/1000;
+  petals.forEach(({m,k,i})=>{
+    const q=Math.max(0,Math.min(1,(t-(5-k)*.35-i*.04)/2)),e=1-Math.pow(1-q,3);
+    m.rotation.x=-(1-e)*(.2+k*.24);m.scale.setScalar(.25+.75*e);
+  });
+  if(!drag)spin+=.004;
+  all.rotation.set(tilt,0,0);all.rotateY(spin);
+  const dist=Math.max(9,6.4/cam.aspect)/zoom,look=-.7*Math.max(0,1.6-zoom)/.6;
+  cam.position.set(0,look+.4,dist);cam.lookAt(0,look+.4*(zoom-1>0?1:0),0);
+  R.render(S,cam);requestAnimationFrame(frame);
+}
+document.fonts.load('700 48px Nunito').catch(()=>{}).then(()=>{build();size();start=performance.now();requestAnimationFrame(frame)});
+</script>
+</body>
+</html>
